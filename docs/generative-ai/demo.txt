@@ -1,0 +1,1 @@
+Launch Generative AI & RAG and open the included notebooks.

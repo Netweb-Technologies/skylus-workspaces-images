@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=AI Foundation & MLOps
+Comment=Skylus Workspaces - AI Foundation & MLOps
+Exec=/usr/local/bin/start-ai-foundation
+Icon=/usr/share/pixmaps/skylus-ai-foundation.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

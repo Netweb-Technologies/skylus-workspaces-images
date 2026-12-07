@@ -1,0 +1,4 @@
+Skylus Workspaces Qiskit Quantum Computing Lab provides
+an interactive quantum programming and simulation
+environment with Qiskit, Aer, JupyterLab, quantum
+algorithms, visualization and preconfigured experiments.

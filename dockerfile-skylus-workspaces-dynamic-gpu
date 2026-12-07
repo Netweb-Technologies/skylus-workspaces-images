@@ -1,0 +1,137 @@
+ARG BASE_TAG="1.18.0"
+ARG BASE_IMAGE="core-cuda-noble"
+
+FROM harbor.local/skylus-workspaces/$BASE_IMAGE:$BASE_TAG
+
+USER root
+
+ENV HOME=/home/kasm-default-profile
+ENV STARTUPDIR=/dockerstartup
+ENV INST_SCRIPTS=$STARTUPDIR/install
+ENV KUBECONFIG=/home/kasm-user/.kube/config
+
+WORKDIR $HOME
+
+######### Customize Container Here ###########
+
+### Install required packages
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        bash \
+        tmux \
+        screen \
+        nano \
+        dnsutils \
+        zip \
+        jq \
+        openssh-client \
+        openssl \
+        python3 \
+        curl \
+        ca-certificates \
+        gnupg \
+        coreutils && \
+    rm -rf /var/lib/apt/lists/*
+
+### Install kubectl for Kubernetes 1.36
+RUN mkdir -p -m 755 /etc/apt/keyrings && \
+    curl -fsSL \
+        https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key \
+        | gpg --dearmor \
+        -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg && \
+    chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg && \
+    echo \
+        "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /" \
+        > /etc/apt/sources.list.d/kubernetes.list && \
+    chmod 644 /etc/apt/sources.list.d/kubernetes.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends kubectl && \
+    rm -rf /var/lib/apt/lists/*
+
+### Verify kubectl installation
+RUN kubectl version --client
+
+### Configure tmux
+RUN echo "set -g mouse on" > $HOME/.tmux.conf && \
+    chown 1000:0 $HOME/.tmux.conf
+
+### Install Ansible
+COPY ./src/ubuntu/install/ansible/ \
+    $INST_SCRIPTS/ansible/
+
+RUN bash $INST_SCRIPTS/ansible/install_ansible.sh && \
+    rm -rf $INST_SCRIPTS/ansible/
+
+### Install Terraform
+COPY ./src/ubuntu/install/terraform/ \
+    $INST_SCRIPTS/terraform/
+
+RUN bash $INST_SCRIPTS/terraform/install_terraform.sh && \
+    rm -rf $INST_SCRIPTS/terraform/
+
+### Install terminal startup scripts
+COPY ./src/ubuntu/install/terminal/gpu-workspace.sh \
+    /usr/local/bin/gpu-workspace.sh
+
+COPY ./src/ubuntu/install/terminal/custom_startup.sh \
+    $STARTUPDIR/custom_startup.sh
+
+### Remove Windows line endings and set executable permissions
+RUN sed -i 's/\r$//' \
+        /usr/local/bin/gpu-workspace.sh \
+        $STARTUPDIR/custom_startup.sh && \
+    chmod 755 \
+        /usr/local/bin/gpu-workspace.sh \
+        $STARTUPDIR/custom_startup.sh
+
+### Run the GPU provisioning script once when terminal opens
+RUN printf '%s\n' \
+    '' \
+    '# Run the configured Kasm terminal command once.' \
+    'if [[ $- == *i* ]]; then' \
+    '    if [[ -n "${SHELL_EXEC:-}" ]] && [[ -z "${SHELL_EXEC_STARTED:-}" ]]; then' \
+    '        export SHELL_EXEC_STARTED=1' \
+    '        eval "${SHELL_EXEC}"' \
+    '        SHELL_EXEC_STATUS=$?' \
+    '        echo' \
+    '        echo "GPU workspace command exited with status ${SHELL_EXEC_STATUS}."' \
+    '    fi' \
+    'fi' \
+    >> $HOME/.bashrc && \
+    chown 1000:0 $HOME/.bashrc
+
+### Command that runs inside the terminal
+ENV SHELL_EXEC="/usr/local/bin/gpu-workspace.sh"
+
+### Prepare kubeconfig directory in the default profile
+RUN mkdir -p /home/kasm-default-profile/.kube && \
+    chown -R 1000:0 /home/kasm-default-profile/.kube && \
+    chmod 700 /home/kasm-default-profile/.kube
+
+### Optimize XFCE for a single terminal application
+RUN cp \
+        $HOME/.config/xfce4/xfconf/single-application-xfce-perchannel-xml/* \
+        $HOME/.config/xfce4/xfconf/xfce-perchannel-xml/ && \
+    apt-get remove -y xfce4-panel && \
+    rm -rf /var/lib/apt/lists/*
+
+######### End Customizations ###########
+
+### Apply Kasm profile permissions
+RUN chown 1000:0 $HOME && \
+    $STARTUPDIR/set_user_permission.sh $HOME
+
+### Switch to the runtime user profile
+ENV HOME=/home/kasm-user
+ENV KUBECONFIG=/home/kasm-user/.kube/config
+
+WORKDIR $HOME
+
+### Create runtime directories
+RUN mkdir -p \
+        $HOME \
+        $HOME/.kube && \
+    chown -R 1000:0 $HOME && \
+    chmod 700 $HOME/.kube
+
+USER 1000

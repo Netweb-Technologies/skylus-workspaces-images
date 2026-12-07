@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Cirq
+Comment=Quantum Algorithms and Circuit Simulation
+Exec=/usr/local/bin/start-cirq
+Icon=/usr/share/pixmaps/skylus-cirq.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

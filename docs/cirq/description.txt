@@ -1,0 +1,5 @@
+Cirq Quantum Algorithms Laboratory provides an
+interactive environment for circuit design, quantum
+algorithms, noise simulation, variational optimization
+and CPU/GPU-accelerated simulation with qsim.
+Includes ten guided Jupyter notebooks.

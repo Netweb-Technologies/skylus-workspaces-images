@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=GROMACS
+Comment=Skylus Workspaces - GROMACS
+Exec=/usr/local/bin/start-gromacs-academic
+Icon=/usr/share/pixmaps/skylus-gromacs-academic.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

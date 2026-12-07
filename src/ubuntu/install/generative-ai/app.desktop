@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Generative AI & RAG
+Comment=Skylus Workspaces - Generative AI & RAG
+Exec=/usr/local/bin/start-generative-ai
+Icon=/usr/share/pixmaps/skylus-generative-ai.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

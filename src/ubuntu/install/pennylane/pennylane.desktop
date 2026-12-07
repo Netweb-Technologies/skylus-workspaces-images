@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PennyLane
+Comment=Quantum Machine Learning Laboratory
+Exec=/usr/local/bin/start-pennylane
+Icon=/usr/share/pixmaps/skylus-pennylane.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

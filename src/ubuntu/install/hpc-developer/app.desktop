@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=HPC Developer
+Comment=Skylus Workspaces - HPC Developer
+Exec=/usr/local/bin/start-hpc-developer
+Icon=/usr/share/pixmaps/skylus-hpc-developer.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

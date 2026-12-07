@@ -1,0 +1,17 @@
+qiskit==2.1.2
+qiskit-aer-gpu==0.18.4
+qiskit-algorithms==0.4.0
+qiskit-optimization==0.7.0
+qiskit-nature==0.7.2
+jupyterlab==4.4.7
+ipykernel==6.30.1
+ipywidgets==8.1.7
+numpy==1.26.4
+scipy==1.15.3
+sympy==1.13.3
+matplotlib==3.10.5
+pandas==2.2.3
+scikit-learn==1.6.1
+plotly==6.3.0
+pylatexenc==2.10
+networkx==3.4.2

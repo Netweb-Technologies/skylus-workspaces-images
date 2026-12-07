@@ -1,0 +1,5 @@
+PennyLane Quantum Machine Learning Laboratory provides an
+interactive environment for quantum circuits, automatic
+differentiation, variational algorithms and hybrid PyTorch
+quantum neural networks. Includes CPU and NVIDIA GPU
+simulation and ten guided Jupyter notebooks.

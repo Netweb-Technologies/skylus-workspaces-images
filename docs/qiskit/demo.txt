@@ -1,0 +1,3 @@
+Launch the Qiskit workspace, open JupyterLab and execute
+the Bell State notebook. Demonstrate circuit visualization,
+quantum measurement, entanglement, VQE and QAOA.

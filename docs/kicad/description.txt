@@ -1,0 +1,4 @@
+KiCad is an integrated electronic design automation
+workspace for schematic design, PCB layout, circuit
+simulation, component library management, Gerber
+generation and interactive 3D board visualization.

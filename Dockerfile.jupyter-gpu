@@ -1,0 +1,102 @@
+ARG CUDA_IMAGE="nvidia/cuda:12.4.1-devel-ubuntu22.04"
+
+FROM ${CUDA_IMAGE}
+
+USER root
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:${PATH}"
+
+######### System packages #########
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        python3 \
+        python3-pip \
+        python3-venv \
+        python3-dev \
+        build-essential \
+        git \
+        curl \
+        wget \
+        nano \
+        jq \
+        procps \
+        zip \
+        unzip \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+######### Python environment #########
+
+RUN python3 -m venv /opt/venv && \
+    pip install --no-cache-dir --upgrade \
+        pip \
+        setuptools \
+        wheel
+
+######### Jupyter applications #########
+
+RUN pip install --no-cache-dir \
+        jupyterlab \
+        notebook \
+        jupyter-server \
+        ipykernel \
+        ipywidgets \
+        jupyterlab-widgets
+
+######### Data science packages #########
+
+RUN pip install --no-cache-dir \
+        numpy \
+        pandas \
+        scipy \
+        matplotlib \
+        seaborn \
+        scikit-learn \
+        plotly \
+        requests \
+        pillow \
+        tqdm
+
+######### CUDA-enabled PyTorch #########
+
+RUN pip install --no-cache-dir \
+        torch==2.6.0 \
+        torchvision==0.21.0 \
+        torchaudio==2.6.0 \
+        --index-url https://download.pytorch.org/whl/cu124
+
+######### Runtime user #########
+
+RUN groupadd --gid 1000 gpuuser && \
+    useradd \
+        --uid 1000 \
+        --gid 1000 \
+        --create-home \
+        --shell /bin/bash \
+        gpuuser && \
+    mkdir -p /workspace && \
+    chown -R 1000:1000 \
+        /workspace \
+        /home/gpuuser
+
+######### Jupyter startup #########
+
+COPY src/ubuntu/install/jupyter-gpu/start-jupyter.sh \
+    /usr/local/bin/start-jupyter.sh
+
+RUN sed -i 's/\r$//' /usr/local/bin/start-jupyter.sh && \
+    chmod 755 /usr/local/bin/start-jupyter.sh
+
+ENV HOME=/home/gpuuser
+
+WORKDIR /workspace
+
+USER 1000:1000
+
+EXPOSE 8888
+
+CMD ["/usr/local/bin/start-jupyter.sh"]

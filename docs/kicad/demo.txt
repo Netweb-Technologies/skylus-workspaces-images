@@ -1,0 +1,4 @@
+Launch KiCad directly from Skylus Workspaces.
+Create a new project, open the schematic editor,
+place components using the local symbol library,
+assign footprints, design a PCB and open the 3D viewer.

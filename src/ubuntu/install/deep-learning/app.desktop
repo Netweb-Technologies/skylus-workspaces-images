@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Deep Learning & Computer Vision
+Comment=Skylus Workspaces - Deep Learning & Computer Vision
+Exec=/usr/local/bin/start-deep-learning
+Icon=/usr/share/pixmaps/skylus-deep-learning.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

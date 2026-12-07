@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=OpenFOAM
+Comment=Skylus Workspaces - OpenFOAM
+Exec=/usr/local/bin/start-openfoam
+Icon=/usr/share/pixmaps/skylus-openfoam.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

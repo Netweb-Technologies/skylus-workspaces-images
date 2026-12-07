@@ -1,0 +1,4 @@
+Launch PennyLane from the desktop. Open the Quantum
+Entanglement notebook, execute all cells and inspect the
+measurement probability visualization. Continue with
+the Hybrid PyTorch Quantum Neural Network notebook.

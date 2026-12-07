@@ -1,0 +1,61 @@
+ARG BASE_TAG="1.19.0"
+ARG BASE_IMAGE="core-cuda-noble"
+
+FROM harbor.local/skylus-workspaces/${BASE_IMAGE}:${BASE_TAG}
+
+USER root
+
+LABEL org.opencontainers.image.title="Skylus Workspaces - Cirq"
+LABEL org.opencontainers.image.description="Quantum Algorithms Laboratory"
+LABEL org.opencontainers.image.version="1.19.0"
+LABEL com.kasmweb.image="true"
+
+ENV HOME=/home/kasm-default-profile \
+    STARTUPDIR=/dockerstartup \
+    INST_SCRIPTS=/dockerstartup/install \
+    DEBIAN_FRONTEND=noninteractive \
+    PIP_NO_CACHE_DIR=1 \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+WORKDIR ${HOME}
+
+COPY src/ubuntu/install/chrome ${INST_SCRIPTS}/chrome/
+
+RUN bash ${INST_SCRIPTS}/chrome/install_chrome.sh && \
+    rm -rf ${INST_SCRIPTS}/chrome/
+
+COPY src/ubuntu/install/cirq ${INST_SCRIPTS}/cirq/
+
+RUN bash ${INST_SCRIPTS}/cirq/install_cirq.sh
+
+COPY src/ubuntu/install/cirq/custom_startup.sh \
+    ${STARTUPDIR}/custom_startup.sh
+
+COPY src/ubuntu/install/skylus-branding \
+    ${INST_SCRIPTS}/skylus-branding/
+
+RUN bash ${INST_SCRIPTS}/skylus-branding/install_branding.sh && \
+    rm -rf ${INST_SCRIPTS}/skylus-branding
+
+RUN chmod 755 ${STARTUPDIR}/custom_startup.sh && \
+    bash -n ${STARTUPDIR}/custom_startup.sh && \
+    ${STARTUPDIR}/set_user_permission.sh ${HOME} && \
+    chown -R 1000:0 ${HOME} && \
+    mkdir -p /home/kasm-user && \
+    chown -R 1000:0 /home/kasm-user && \
+    rm -rf ${INST_SCRIPTS}/cirq
+
+ENV HOME=/home/kasm-user \
+    PATH=/opt/skylus/cirq/venv/bin:${PATH} \
+    CIRQ_ENV=/opt/skylus/cirq/venv \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    OMP_NUM_THREADS=4 \
+    OPENBLAS_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4
+
+WORKDIR ${HOME}
+
+USER 1000
+
+CMD ["--tail-log"]

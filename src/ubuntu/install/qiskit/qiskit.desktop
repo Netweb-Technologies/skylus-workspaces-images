@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Qiskit
+Comment=Quantum Computing Laboratory
+Exec=/usr/local/bin/start-qiskit
+Icon=/usr/share/pixmaps/skylus-qiskit.svg
+Terminal=false
+Categories=Education;Science;Development;
+StartupNotify=false

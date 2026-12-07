@@ -1,0 +1,62 @@
+ARG BASE_TAG="1.19.0"
+ARG BASE_IMAGE="core-cuda-noble"
+
+FROM harbor.local/skylus-workspaces/${BASE_IMAGE}:${BASE_TAG}
+
+USER root
+
+LABEL org.opencontainers.image.title="Skylus Workspaces - Generative AI & RAG"
+LABEL org.opencontainers.image.version="1.19.0"
+LABEL com.kasmweb.image="true"
+
+ENV HOME=/home/kasm-default-profile \
+    STARTUPDIR=/dockerstartup \
+    INST_SCRIPTS=/dockerstartup/install \
+    DEBIAN_FRONTEND=noninteractive \
+    PIP_NO_CACHE_DIR=1 \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+WORKDIR ${HOME}
+
+COPY src/ubuntu/install/chrome ${INST_SCRIPTS}/chrome/
+
+RUN bash ${INST_SCRIPTS}/chrome/install_chrome.sh && \
+    rm -rf ${INST_SCRIPTS}/chrome
+
+COPY src/ubuntu/install/skylus-academic-common \
+    ${INST_SCRIPTS}/skylus-academic-common/
+
+COPY src/ubuntu/install/generative-ai ${INST_SCRIPTS}/generative-ai/
+
+RUN bash ${INST_SCRIPTS}/skylus-academic-common/install-common.sh \
+    "generative-ai" "Generative AI & RAG" "${INST_SCRIPTS}/generative-ai"
+
+COPY src/ubuntu/install/generative-ai/custom_startup.sh \
+    ${STARTUPDIR}/custom_startup.sh
+
+COPY src/ubuntu/install/skylus-branding \
+    ${INST_SCRIPTS}/skylus-branding/
+
+RUN bash ${INST_SCRIPTS}/skylus-branding/install_branding.sh && \
+    chmod 755 ${STARTUPDIR}/custom_startup.sh && \
+    ${STARTUPDIR}/set_user_permission.sh ${HOME} && \
+    chown -R 1000:0 ${HOME} && \
+    mkdir -p /home/kasm-user && \
+    chown -R 1000:0 /home/kasm-user && \
+    rm -rf ${INST_SCRIPTS}/generative-ai \
+           ${INST_SCRIPTS}/skylus-academic-common \
+           ${INST_SCRIPTS}/skylus-branding
+
+ENV HOME=/home/kasm-user \
+    PATH=/opt/skylus/generative-ai/venv/bin:/usr/local/cuda-12.8/bin:/usr/local/gromacs/bin:${PATH} \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    OMP_NUM_THREADS=4 \
+    OPENBLAS_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4
+
+WORKDIR ${HOME}
+
+USER 1000
+
+CMD ["--tail-log"]

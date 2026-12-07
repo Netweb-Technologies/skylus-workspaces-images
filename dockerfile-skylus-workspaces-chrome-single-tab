@@ -1,0 +1,119 @@
+ARG BASE_TAG="1.18.0"
+ARG BASE_IMAGE="core-cuda-noble"
+
+FROM harbor.local/skylus-workspaces/$BASE_IMAGE:$BASE_TAG
+
+USER root
+
+ENV HOME=/home/kasm-default-profile \
+    STARTUPDIR=/dockerstartup \
+    INST_SCRIPTS=/dockerstartup/install \
+    KASM_RESTRICTED_FILE_CHOOSER=1
+
+WORKDIR ${HOME}
+
+######### Install Google Chrome #########
+
+COPY ./src/ubuntu/install/chrome-single-use ${INST_SCRIPTS}/chrome/
+
+RUN bash ${INST_SCRIPTS}/chrome/install_chrome.sh \
+    && rm -rf ${INST_SCRIPTS}/chrome/
+
+######### Required utilities #########
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        unzip \
+        ca-certificates \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+######### Single-application desktop #########
+
+RUN cp \
+    ${HOME}/.config/xfce4/xfconf/single-application-xfce-perchannel-xml/* \
+    ${HOME}/.config/xfce4/xfconf/xfce-perchannel-xml/ \
+    && apt-get remove -y xfce4-panel \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
+######### Kasm single-app security #########
+
+COPY ./src/ubuntu/install/misc/single_app_security.sh \
+    ${INST_SCRIPTS}/misc/single_app_security.sh
+
+RUN bash ${INST_SCRIPTS}/misc/single_app_security.sh -t \
+    && rm -rf ${INST_SCRIPTS}/misc/
+
+######### Chrome managed policies #########
+
+RUN mkdir -p /etc/opt/chrome/policies/managed
+
+COPY ./src/common/chrome-managed-policies/urlblocklist.json \
+    /etc/opt/chrome/policies/managed/urlblocklist.json
+
+COPY ./src/common/chrome-managed-policies/single_app_policy.json \
+    /etc/opt/chrome/policies/managed/single_app_policy.json
+
+RUN chmod 755 \
+        /etc/opt/chrome \
+        /etc/opt/chrome/policies \
+        /etc/opt/chrome/policies/managed \
+    && chmod 644 \
+        /etc/opt/chrome/policies/managed/*.json
+
+######### Dynamic Workspace configuration #########
+
+#
+# Kasm Workspace File Mapping:
+#
+# Destination:
+# /dockerstartup/config/launch-url
+#
+# Contents:
+# https://portal.example.com
+#
+
+RUN mkdir -p ${STARTUPDIR}/config \
+    && chmod 755 ${STARTUPDIR}/config
+
+######### Custom Chrome startup #########
+
+COPY ./src/ubuntu/install/chrome-single-use/custom_startup.sh \
+    ${STARTUPDIR}/custom_startup.sh
+
+RUN chmod 755 ${STARTUPDIR}/custom_startup.sh
+
+######### Restricted GTK file chooser #########
+
+COPY ./src/ubuntu/install/gtk/ \
+    ${INST_SCRIPTS}/gtk/
+
+RUN bash ${INST_SCRIPTS}/gtk/install_restricted_file_chooser.sh \
+    && rm -rf ${INST_SCRIPTS}/gtk/
+
+######### Disable file-manager browser breakout #########
+
+COPY ./src/ubuntu/install/close_browser_breakout_via_file_manager/ \
+    ${INST_SCRIPTS}/close_browser_breakout_via_file_manager/
+
+RUN bash \
+    ${INST_SCRIPTS}/close_browser_breakout_via_file_manager/replace_thunar_with_empty_script.sh \
+    && rm -rf \
+    ${INST_SCRIPTS}/close_browser_breakout_via_file_manager/
+
+######### Permissions #########
+
+RUN chown 1000:0 ${HOME} \
+    && ${STARTUPDIR}/set_user_permission.sh ${HOME}
+
+######### Runtime user #########
+
+ENV HOME=/home/kasm-user
+
+WORKDIR ${HOME}
+
+RUN mkdir -p ${HOME} \
+    && chown -R 1000:0 ${HOME}
+
+USER 1000

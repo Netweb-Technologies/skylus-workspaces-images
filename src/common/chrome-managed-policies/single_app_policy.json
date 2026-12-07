@@ -1,0 +1,37 @@
+{
+  "BrowserGuestModeEnabled": false,
+  "BrowserAddPersonEnabled": false,
+  "BrowserSignin": 0,
+
+  "IncognitoModeAvailability": 1,
+
+  "DeveloperToolsAvailability": 2,
+
+  "PasswordManagerEnabled": false,
+  "PasswordSharingEnabled": false,
+
+  "SyncDisabled": true,
+
+  "DefaultPopupsSetting": 2,
+
+  "RestoreOnStartup": 5,
+
+  "HomepageIsNewTabPage": false,
+
+  "ShowHomeButton": false,
+
+  "TranslateEnabled": false,
+
+  "ImportAutofillFormData": false,
+  "ImportBookmarks": false,
+  "ImportHistory": false,
+  "ImportHomepage": false,
+  "ImportSavedPasswords": false,
+  "ImportSearchEngine": false,
+
+  "MetricsReportingEnabled": false,
+
+  "PromotionalTabsEnabled": false,
+
+  "DefaultNotificationsSetting": 2
+}

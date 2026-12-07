@@ -1,0 +1,4 @@
+Launch Cirq from the desktop. Open the Grover Search
+notebook and execute all cells. Observe the amplified
+probability of the marked quantum state. Continue
+with Quantum Noise and CPU/GPU Benchmark notebooks.

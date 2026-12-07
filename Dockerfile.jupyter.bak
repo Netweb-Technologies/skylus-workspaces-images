@@ -1,0 +1,112 @@
+ARG BASE_TAG="1.18.0"
+ARG BASE_IMAGE="chrome"
+
+FROM harbor.local/skylus-workspaces/${BASE_IMAGE}:${BASE_TAG}
+
+USER root
+
+ENV HOME=/home/kasm-default-profile \
+    STARTUPDIR=/dockerstartup \
+    INST_SCRIPTS=/dockerstartup/install \
+    KUBECONFIG=/home/kasm-user/.kube/config \
+    KASM_RESTRICTED_FILE_CHOOSER=1
+
+WORKDIR ${HOME}
+
+######### Required utilities #########
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        bash \
+        curl \
+        jq \
+        openssl \
+        python3 \
+        ca-certificates \
+        gnupg \
+        coreutils \
+        util-linux \
+        procps && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+######### Install Kubernetes client #########
+
+RUN mkdir -p -m 755 /etc/apt/keyrings && \
+    curl -fsSL \
+        https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key \
+        | gpg --dearmor --batch --yes \
+        -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg && \
+    chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg && \
+    echo \
+        "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /" \
+        > /etc/apt/sources.list.d/kubernetes.list && \
+    chmod 644 /etc/apt/sources.list.d/kubernetes.list && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends kubectl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+######### Verify Kubernetes client #########
+
+RUN kubectl version --client
+
+######### GPU provisioning script #########
+
+COPY ./src/ubuntu/install/jupyter/gpu-jupyter.sh \
+    /usr/local/bin/gpu-jupyter.sh
+
+######### Jupyter custom startup #########
+
+COPY ./src/ubuntu/install/jupyter/custom_startup.sh \
+    ${STARTUPDIR}/custom_startup.sh
+
+######### Script permissions #########
+
+RUN sed -i 's/\r$//' \
+        /usr/local/bin/gpu-jupyter.sh \
+        ${STARTUPDIR}/custom_startup.sh && \
+    chmod 755 \
+        /usr/local/bin/gpu-jupyter.sh \
+        ${STARTUPDIR}/custom_startup.sh && \
+    bash -n /usr/local/bin/gpu-jupyter.sh && \
+    bash -n ${STARTUPDIR}/custom_startup.sh
+
+######### Jupyter-specific Chrome policy #########
+
+COPY ./src/common/jupyter-managed-policies/urlblocklist.json \
+    /etc/opt/chrome/policies/managed/urlblocklist.json
+
+RUN chmod 644 \
+    /etc/opt/chrome/policies/managed/urlblocklist.json
+
+######### Prepare default user profile #########
+
+RUN mkdir -p ${HOME}/.kube && \
+    chown -R 1000:0 ${HOME}/.kube && \
+    chmod 700 ${HOME}/.kube
+
+######### Apply Kasm permissions #########
+
+RUN chown 1000:0 ${HOME} && \
+    ${STARTUPDIR}/set_user_permission.sh ${HOME}
+
+######### Runtime configuration #########
+
+ENV GPU_NAMESPACE=default \
+    JUPYTER_GPU_IMAGE=harbor.local/skylus-workspaces/jupyter-gpu:1.0.0 \
+    GPU_IMAGE_PULL_SECRET=harbor-registry
+
+######### Runtime user #########
+
+ENV HOME=/home/kasm-user
+
+WORKDIR ${HOME}
+
+RUN mkdir -p \
+        ${HOME} \
+        ${HOME}/.kube && \
+    chown -R 1000:0 ${HOME} && \
+    chmod 700 ${HOME}/.kube
+
+USER 1000
